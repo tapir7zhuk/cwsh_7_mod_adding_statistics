@@ -1,0 +1,219 @@
+﻿<UserControl
+    x:Class="Inventory.View.MainTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="clr-namespace:Inventory.Model.Utils"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Inventory.View"
+    xmlns:m="clr-namespace:Inventory.Model"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="800"
+    d:DesignWidth="1200"
+    Background="White"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="CornflowerBlue" />
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="Orange" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <c:RadioBoolToIntConverter x:Key="radioBoolToIntConverter" />
+    </UserControl.Resources>
+
+    <Grid Margin="2px" FocusManager.FocusedElement="{Binding ElementName=searchInput}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="0.08*" />
+            <RowDefinition Height="0.08*" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="0.2*" />
+        </Grid.ColumnDefinitions>
+
+        <Label
+            Grid.Row="0"
+            Grid.Column="0"
+            Margin="0px"
+            VerticalContentAlignment="Center"
+            Content="Search by:"
+            FontSize="16px"
+            FontWeight="DemiBold" />
+        <StackPanel
+            x:Name="stackPanelSearchType"
+            Grid.Row="0"
+            Grid.Column="0"
+            Margin="90px,4px,0,0"
+            VerticalAlignment="Center"
+            Orientation="Horizontal">
+            <RadioButton
+                Margin="0,0,10px,0"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                Content="Inv №"
+                FontSize="14px"
+                GroupName="searchType"
+                IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=0}" />
+            <RadioButton
+                Margin="0,0,10px,0"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                Content="Name"
+                FontSize="14px"
+                GroupName="searchType"
+                IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=1}" />
+            <RadioButton
+                Margin="0,0,10px,0"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                Content="S/N"
+                FontSize="14px"
+                GroupName="searchType"
+                IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=2}" />
+            <RadioButton
+                Margin="0,0,10px,0"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                Content="Responsible"
+                FontSize="14px"
+                GroupName="searchType"
+                IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=3}" />
+            <RadioButton
+                Margin="0,0,10px,0"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                Content="Comment"
+                FontSize="14px"
+                GroupName="searchType"
+                IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=4}" />
+        </StackPanel>
+
+        <TextBox
+            x:Name="searchInput"
+            Grid.Row="1"
+            Grid.Column="0"
+            Margin="2px"
+            Padding="2px"
+            VerticalContentAlignment="Center"
+            FontSize="18px"
+            Text="{Binding Path=SearchInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            TextWrapping="NoWrap"
+            ToolTip="Type filter text here...">
+            <TextBox.InputBindings>
+                <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
+            </TextBox.InputBindings>
+        </TextBox>
+
+        <Button
+            x:Name="addButton"
+            Grid.Row="0"
+            Grid.Column="1"
+            Margin="2px"
+            Command="{Binding AddCommand}"
+            Content="Add"
+            FontSize="20px" />
+        <Button
+            x:Name="searchButton"
+            Grid.Row="1"
+            Grid.Column="1"
+            Margin="2px"
+            d:Content="Search"
+            Command="{Binding SearchClearCommand}"
+            Content="{Binding SearchButtonName}"
+            FontSize="20px" />
+
+
+        <DataGrid
+            x:Name="inventoryList"
+            Grid.Row="2"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="2px"
+            AutoGenerateColumns="False"
+            Background="White"
+            CanUserAddRows="False"
+            ContextMenuOpening="inventoryList_ContextMenuOpening"
+            FontSize="16"
+            GridLinesVisibility="Horizontal"
+            HeadersVisibility="Column"
+            HorizontalGridLinesBrush="LightGray"
+            IsReadOnly="True"
+            ItemsSource="{Binding FilteredInventoryItems}"
+            SelectedItem="{Binding SelectedInventoryItem}"
+            SelectionChanged="inventoryList_SelectionChanged"
+            SelectionMode="Extended">
+
+            <DataGrid.ContextMenu>
+                <ContextMenu x:Name="dataGridContextMenu">
+                    <MenuItem
+                        x:Name="editMenuItem"
+                        Command="{Binding EditCommand}"
+                        Header="Edit" />
+                    <MenuItem
+                        x:Name="deleteMenuItem"
+                        Command="{Binding DeleteMultipleCommand}"
+                        Header="Delete" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+
+            <DataGrid.InputBindings>
+                <MouseBinding Command="{Binding EditCommand}" MouseAction="LeftDoubleClick" />
+                <KeyBinding Key="Enter" Command="{Binding EditCommand}" />
+                <KeyBinding Key="Delete" Command="{Binding DeleteMultipleCommand}" />
+            </DataGrid.InputBindings>
+
+            <DataGrid.Resources>
+                <Style TargetType="{x:Type DataGridColumnHeader}">
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                </Style>
+                <Style TargetType="{x:Type DataGridCell}">
+
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="CornflowerBlue" />
+
+                            <Setter Property="BorderBrush" Value="CornflowerBlue" />
+                        </Trigger>
+
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter Property="BorderBrush" Value="CornflowerBlue" />
+                        </Trigger>
+                    </Style.Triggers>
+
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+                <DataGridTextColumn
+                    MinWidth="100"
+                    Binding="{Binding InventoryNumber}"
+                    Header="Inv №" />
+                <DataGridTextColumn
+                    MinWidth="150"
+                    Binding="{Binding Name}"
+                    Header="Name" />
+                <DataGridTextColumn
+                    MinWidth="150"
+                    Binding="{Binding SerialNumber}"
+                    Header="S/N" />
+                <DataGridTextColumn
+                    MinWidth="150"
+                    Binding="{Binding Responsible}"
+                    Header="Responsible" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Comment}"
+                    Header="Comment" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+
+    </Grid>
+</UserControl>

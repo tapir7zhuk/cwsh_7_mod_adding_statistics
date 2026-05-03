@@ -1,0 +1,68 @@
+﻿<UserControl
+    x:Class="Inventory.View.ToolsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Inventory.View"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="800"
+    d:DesignWidth="1200"
+    Background="White"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="CornflowerBlue" />
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="Orange" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="2px">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="0.4*" />
+            <RowDefinition Height="0.1*" />
+            <RowDefinition Height="0.4*" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+            <ColumnDefinition Width="0.1*" />
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <Label
+            x:Name="descriptionExport"
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="5"
+            Margin="10px,0,0,0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Content="This functionality allows you to import and export data in Excel format"
+            FontSize="32px"
+            Foreground="#111" />
+        <Button
+            x:Name="importButton"
+            Grid.Row="3"
+            Grid.Column="1"
+            Margin="2px"
+            Command="{Binding ImportCommand}"
+            Content="Import"
+            FontSize="18px" />
+        <Button
+            x:Name="exportButton"
+            Grid.Row="3"
+            Grid.Column="3"
+            Margin="2px"
+            Command="{Binding ExportCommand}"
+            Content="Export"
+            FontSize="18px" />
+    </Grid>
+</UserControl>
