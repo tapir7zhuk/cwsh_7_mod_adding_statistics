@@ -36,4 +36,10 @@
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.Globalization.Invariant" Value="false" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="View\StatisticsTabView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
 </Project>

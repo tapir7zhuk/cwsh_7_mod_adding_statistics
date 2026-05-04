@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Inventory.View.MainTabView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -91,6 +91,14 @@
                 FontSize="14px"
                 GroupName="searchType"
                 IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=4}" />
+            <RadioButton
+                Margin="0,0,10px,0"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                Content="Price"
+                FontSize="14px"
+                GroupName="searchType"
+                IsChecked="{Binding Path=SearchByState, Converter={StaticResource radioBoolToIntConverter}, ConverterParameter=5}" />
         </StackPanel>
 
         <TextBox
@@ -208,9 +216,17 @@
                     Binding="{Binding Responsible}"
                     Header="Responsible" />
                 <DataGridTextColumn
+                    MinWidth="150"
+                    Binding="{Binding Contacts}"
+                    Header="Contacts" />
+                <DataGridTextColumn
                     Width="*"
                     Binding="{Binding Comment}"
                     Header="Comment" />
+                <DataGridTextColumn
+                    Width="120"
+                    Binding="{Binding Price, StringFormat={}{0:F2}}"
+                    Header="Price (грн)" />
             </DataGrid.Columns>
         </DataGrid>
 

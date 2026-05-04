@@ -1,4 +1,4 @@
-﻿using Inventory.Model;
+using Inventory.Model;
 using Inventory.Model.Utils;
 using Inventory.Services;
 using System.Collections.ObjectModel;
@@ -8,7 +8,7 @@ using System.Windows.Input;
 
 namespace Inventory.ViewModel
 {
-    //создание класса MainWindowViewModel, который будет использоваться для управления данными и логикой главного окна приложения
+    // створення класу MainWindowViewModel, який використовуватиметься для управління даними та логікою головного вікна програми
     class MainWindowViewModel : INotifyPropertyChanged
     {
         #region Fields 
@@ -18,10 +18,14 @@ namespace Inventory.ViewModel
         private int searchByState;
         private string searchInput = string.Empty;
         private string searchButtonName = string.Empty;
+        private readonly StatisticsService statisticsService;
 
         public ObservableCollection<InventoryItem> FilteredInventoryItems { get; set; } = new ObservableCollection<InventoryItem>();
         public InventoryItem SelectedInventoryItem { get; set; } = new InventoryItem();
         public System.Collections.IList? SelectedInventoryItems { get; set; }
+        public ObservableCollection<RoomStat> AllRoomStats { get; set; } = new();
+        public ObservableCollection<RoomStat> Top5RoomsByPrice { get; set; } = new();
+        public ObservableCollection<EmployeeStat> Top5EmployeesByCount { get; set; } = new();
         #endregion
 
         #region PropertyChanged
@@ -124,10 +128,11 @@ namespace Inventory.ViewModel
 
             this.databaseService = new InventoryDatabaseService();
             this.excelService = new ExcelImportExportService();
+            this.statisticsService = new StatisticsService();
             Task.Run(async () => await this.InitializeDatabaseAsync());
         }
 
-        //создание методов для обработки команд, которые будут вызываться при взаимодействии пользователя с интерфейсом
+        // створення методів для обробки команд, які будуть викликатися при взаємодії користувача з інтерфейсом
         #region Commands Executed
         private void AddCommandExecuted(object? obj)
         {
@@ -159,7 +164,7 @@ namespace Inventory.ViewModel
             iw = new InventoryWindow(inventoryViewModel);
             iw.ShowDialog();
         }
-        // создание метода для обработки команды редактирования, который будет открывать окно редактирования и сохранять изменения в базе данных при подтверждении
+        // створення методу для обробки команди редагування, який буде відкривати вікно редагування та зберігати зміни в базі даних при підтвердженні
         private void EditCommandExecuted(object? obj)
         {
             InventoryWindow? iw = null;
@@ -175,6 +180,7 @@ namespace Inventory.ViewModel
                     this.SelectedInventoryItem.Responsible = editedItem.Responsible.Trim();
                     this.SelectedInventoryItem.Contacts = editedItem.Contacts.Trim();
                     this.SelectedInventoryItem.Comment = editedItem.Comment.Trim();
+                    this.SelectedInventoryItem.Price = editedItem.Price;
 
                     await this.databaseService.SaveItemAsync(this.SelectedInventoryItem);
                 }
@@ -191,7 +197,7 @@ namespace Inventory.ViewModel
             iw = new InventoryWindow(inventoryViewModel);
             iw.ShowDialog();
         }
-        //создание метода для обработки команды удаления, который будет запрашивать подтверждение у пользователя и удалять элемент из базы данных и коллекций при подтверждении
+        // створення методу для обробки команди видалення, який буде запитувати підтвердження у користувача і видаляти елемент з бази даних та колекцій при підтвердженні
         private void DeleteCommandExecuted(object? obj)
         {
             string messageBoxText = "Are you sure you want to delete the selected item?";
@@ -212,7 +218,7 @@ namespace Inventory.ViewModel
                 }
             }
         }
-        //создание метода для обработки команды множественного удаления, который будет запрашивать подтверждение у пользователя и удалять выбранные элементы из базы данных и коллекций при подтверждении
+        // створення методу для обробки команди множинного видалення, який буде запитувати підтвердження у користувача і видаляти вибрані елементи з бази даних та колекцій при підтвердженні
         private void DeleteMultipleCommandExecuted(object? obj)
         {
             if (this.SelectedInventoryItems == null || this.SelectedInventoryItems.Count == 0)
@@ -239,7 +245,7 @@ namespace Inventory.ViewModel
             {
                 messageBoxText = $"Are you sure you want to delete {itemsToDelete.Count} items?";
             }
-            //создание сообщения для подтверждения удаления, которое будет отображать количество выбранных элементов и запрашивать подтверждение у пользователя перед удалением
+            // створення повідомлення для підтвердження видалення, яке буде відображати кількість вибраних елементів і запитувати підтвердження у користувача перед видаленням
             string caption = "Confirm deletion";
             MessageBoxImage icon = MessageBoxImage.Warning;
             MessageBoxButton button = MessageBoxButton.YesNo;
@@ -276,7 +282,7 @@ namespace Inventory.ViewModel
                 this.ReloadData();
             }
         }
-        //создание методов для обработки команд поиска и очистки поиска, которые будут фильтровать коллекцию отображаемых элементов на основе введенного пользователем текста и выбранного критерия поиска
+        // створення методів для обробки команд пошуку та очищення пошуку, які будуть фільтрувати колекцію відображуваних елементів на основі введеного користувачем тексту та обраного критерію пошуку
         private void ImportCommandExecuted(object? obj)
         {
             var openFileDialog = new Microsoft.Win32.OpenFileDialog
@@ -317,7 +323,7 @@ namespace Inventory.ViewModel
                 }
             }
         }
-        //создание метода для обработки команды импорта, который будет открывать диалог выбора файла, импортировать данные из выбранного Excel файла и сохранять их в базе данных, а также обновлять отображаемую коллекцию элементов
+        // створення методу для обробки команди імпорту, який буде відкривати діалог вибору файлу, імпортувати дані з обраного Excel файлу та зберігати їх у базі даних, а також оновлювати відображувану колекцію елементів
         private void ExportCommandExecuted(object? obj)
         {
             var saveFileDialog = new Microsoft.Win32.SaveFileDialog
@@ -417,6 +423,24 @@ namespace Inventory.ViewModel
             {
                 this.FilteredInventoryItems.Add(item);
             }
+
+            this.RefreshStatistics(); // ← СЮДИ, в самому кінці
+        }
+
+        //оновлення статистики на основі поточного списку елементів
+        private void RefreshStatistics()
+        {
+            this.AllRoomStats.Clear();
+            foreach (var item in this.statisticsService.GetAllRooms(this.InventoryItems))
+                this.AllRoomStats.Add(item);
+
+            this.Top5RoomsByPrice.Clear();
+            foreach (var item in this.statisticsService.GetTop5RoomsByPrice(this.InventoryItems))
+                this.Top5RoomsByPrice.Add(item);
+
+            this.Top5EmployeesByCount.Clear();
+            foreach (var item in this.statisticsService.GetTop5EmployeesByCount(this.InventoryItems))
+                this.Top5EmployeesByCount.Add(item);
         }
 
         private void FilterInventoryItems()
@@ -446,6 +470,9 @@ namespace Inventory.ViewModel
                 case 4:
                     filteredItems = filteredItems.Where(item => item.Comment.Contains(this.SearchInput, StringComparison.OrdinalIgnoreCase));
                     break;
+                    case 5:
+    filteredItems = filteredItems.Where(item => item.Price.ToString().Contains(this.SearchInput, StringComparison.OrdinalIgnoreCase));
+    break;
                 default:
                     break;
             }

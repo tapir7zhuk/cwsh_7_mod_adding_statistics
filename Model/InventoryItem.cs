@@ -1,4 +1,4 @@
-﻿using SQLite;
+using SQLite;
 using System.ComponentModel;
 
 namespace Inventory.Model
@@ -13,7 +13,7 @@ namespace Inventory.Model
         private string responsible = string.Empty;
         private string contacts = string.Empty;
         private string comment = string.Empty;
-
+        private decimal price; //ціна
         #region Properties
         [PrimaryKey, AutoIncrement]
         public int Id
@@ -155,6 +155,21 @@ namespace Inventory.Model
 
             }
         }
+        public decimal Price
+        {
+            get
+            {
+                return this.price;
+            }
+            set
+            {
+                if (this.price == value)
+                    return;
+
+                this.price = value;
+                this.OnPropertyChanged(nameof(this.Price));
+            }
+        }
         #endregion
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -164,7 +179,7 @@ namespace Inventory.Model
             this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public InventoryItem(string inventoryNumber, string name, string serialNumber, string location, string responsible, string contacts, string comment)
+        public InventoryItem(string inventoryNumber, string name, string serialNumber, string location, string responsible, string contacts, string comment, decimal price = 0)
         {
             this.InventoryNumber = inventoryNumber;
             this.Name = name;
@@ -173,6 +188,7 @@ namespace Inventory.Model
             this.Responsible = responsible;
             this.Contacts = contacts;
             this.Comment = comment;
+            this.Price = price;
         }
 
         public InventoryItem() { }

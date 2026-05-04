@@ -18,6 +18,7 @@ namespace Inventory.Services
             worksheet.Cell(1, 5).Value = "Responsible";
             worksheet.Cell(1, 6).Value = "Contacts";
             worksheet.Cell(1, 7).Value = "Comment";
+            worksheet.Cell(1, 8).Value = "Price";
 
             var headerRange = worksheet.Range(1, 1, 1, 8);
             headerRange.Style.Font.Bold = true;
@@ -35,6 +36,7 @@ namespace Inventory.Services
                 worksheet.Cell(row, 5).Value = item.Responsible;
                 worksheet.Cell(row, 6).Value = item.Contacts;
                 worksheet.Cell(row, 7).Value = item.Comment;
+                worksheet.Cell(row, 8).Value = item.Price;
                 row++;
             }
 
@@ -50,7 +52,7 @@ namespace Inventory.Services
             {
                 throw new FileNotFoundException("Excel file not found", filePath);
             }
-            // Открываем Excel файл и читаем данные
+            // Відкриваємо файл Excel і переглядаємо дані
             using (var workbook = new XLWorkbook(filePath))
             {
                 var worksheet = workbook.Worksheet(1);
@@ -68,7 +70,7 @@ namespace Inventory.Services
                 }
 
                 var rows = range.RowsUsed().Skip(1);
-                // Читаем данные из каждой строки и создаем объекты InventoryItem
+                // Читаємо дані з кожного рядка і створюємо об'єкти InventoryItem
 
                 foreach (var row in rows)
                 {
@@ -80,9 +82,10 @@ namespace Inventory.Services
                         Location = row.Cell(4).GetString().Trim(),
                         Responsible = row.Cell(5).GetString().Trim(),
                         Contacts = row.Cell(6).GetString().Trim(),
-                        Comment = row.Cell(7).GetString().Trim()
+                        Comment = row.Cell(7).GetString().Trim(),
+                        Price = row.Cell(8).GetValue<decimal>()
                     };
-                    // Проверяем, что обязательные поля не пустые
+                    // Перевіряємо, що обов'язкові поля не пусті
                     if (!string.IsNullOrWhiteSpace(item.InventoryNumber) &&
                         !string.IsNullOrWhiteSpace(item.Name))
                     {

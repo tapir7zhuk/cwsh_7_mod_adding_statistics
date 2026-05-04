@@ -1,0 +1,127 @@
+<UserControl
+    x:Class="Inventory.View.StatisticsTabView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="800"
+    d:DesignWidth="1200"
+    Background="White"
+    mc:Ignorable="d">
+
+    <Grid Margin="2px">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Таблиця 1: Всі кабінети -->
+        <Label Grid.Row="0"
+               Content="Кабінети — кількість та загальна вартість техніки"
+               FontSize="16px"
+               FontWeight="SemiBold" />
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding AllRoomStats}"
+                  AutoGenerateColumns="False"
+                  Background="White"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  FontSize="16"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column"
+                  HorizontalGridLinesBrush="LightGray"
+                  IsReadOnly="True"
+                  RowHeaderWidth="0">
+            <DataGrid.Resources>
+                <Style TargetType="{x:Type DataGridColumnHeader}">
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Кабінет"    Binding="{Binding Location}"                              Width="*" />
+                <DataGridTextColumn Header="К-сть"      Binding="{Binding Count}"                                 Width="120" />
+                <DataGridTextColumn Header="Сума (грн)" Binding="{Binding TotalPrice, StringFormat={}{0:F2}}"     Width="160" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Два Топ-5 поруч -->
+        <Grid Grid.Row="3" Grid.RowSpan="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Топ-5 кабінетів за ціною -->
+            <Label Grid.Row="0" Grid.Column="0"
+                   Content="Топ-5 кабінетів за загальною вартістю"
+                   FontSize="16px"
+                   FontWeight="SemiBold" />
+
+            <DataGrid Grid.Row="1" Grid.Column="0"
+                      ItemsSource="{Binding Top5RoomsByPrice}"
+                      AutoGenerateColumns="False"
+                      Background="White"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      FontSize="16"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      HorizontalGridLinesBrush="LightGray"
+                      IsReadOnly="True"
+                      RowHeaderWidth="0">
+                <DataGrid.Resources>
+                    <Style TargetType="{x:Type DataGridColumnHeader}">
+                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#"           Binding="{Binding Rank}"                                  Width="40" />
+                    <DataGridTextColumn Header="Кабінет"    Binding="{Binding Location}"                              Width="*" />
+                    <DataGridTextColumn Header="Сума (грн)" Binding="{Binding TotalPrice, StringFormat={}{0:F2}}"     Width="160" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Топ-5 співробітників за кількістю -->
+            <Label Grid.Row="0" Grid.Column="2"
+                   Content="Топ-5 відповідальних за кількістю техніки"
+                   FontSize="16px"
+                   FontWeight="SemiBold" />
+
+            <DataGrid Grid.Row="1" Grid.Column="2"
+                      ItemsSource="{Binding Top5EmployeesByCount}"
+                      AutoGenerateColumns="False"
+                      Background="White"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      FontSize="16"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      HorizontalGridLinesBrush="LightGray"
+                      IsReadOnly="True"
+                      RowHeaderWidth="0">
+                <DataGrid.Resources>
+                    <Style TargetType="{x:Type DataGridColumnHeader}">
+                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#"               Binding="{Binding Rank}"        Width="40" />
+                    <DataGridTextColumn Header="Відповідальний" Binding="{Binding Responsible}" Width="*" />
+                    <DataGridTextColumn Header="К-сть"          Binding="{Binding Count}"       Width="100" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</UserControl>
